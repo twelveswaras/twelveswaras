@@ -28,7 +28,7 @@ test('confident identify names the raaga, shows the tonic and a learn link', asy
   await expect(page.locator('#rec-sa')).toContainText('Sa · 146');
   const learn = page.locator('#r-learn');
   await expect(learn).toBeVisible();
-  await expect(learn).toHaveAttribute('href', /raaga\/kalyani\.html$/);
+  await expect(learn).toHaveAttribute('href', /raaga\/kalyani$/);
 });
 
 test('low-confidence identify abstains and offers the teach-me funnel', async ({ page }) => {

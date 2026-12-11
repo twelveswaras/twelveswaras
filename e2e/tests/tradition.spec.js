@@ -24,5 +24,5 @@ test('a Hindustani result is labeled and links to its -hindustani raaga page', a
   // labeled as Hindustani so the traditions are never conflated
   await expect(page.locator('#rec-lead')).toContainText('Hindustani');
   // learn link points at the distinct Hindustani page (not the Carnatic slug)
-  await expect(page.locator('#r-learn')).toHaveAttribute('href', 'raaga/bhup-hindustani.html');
+  await expect(page.locator('#r-learn')).toHaveAttribute('href', 'raaga/bhup-hindustani');
 });

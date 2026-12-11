@@ -1,0 +1,302 @@
+{
+ "about/index.html": {
+  "sha256": "85c9ca1a878f5f38a0dbeace2a423b6fa7cb2f1d4316a526d77e7a8bd2aad876",
+  "date": "2026-11-18"
+ },
+ "contribute/index.html": {
+  "sha256": "693c453ae4ff75c6cd9dfec27bd32ce1324db8c3c299df5ac18284add0ccf4ab",
+  "date": "2026-11-26"
+ },
+ "index.html": {
+  "sha256": "c4d446a86266f526f8363919433a7c7ea89daf4ff4d124372c394309f4263a09",
+  "date": "2026-12-11"
+ },
+ "listen/index.html": {
+  "sha256": "3313478823bbf1c5ac39394b31ed616f727167c76be65d371c555b9966c02d26",
+  "date": "2026-11-10"
+ },
+ "raaga/abhogi-hindustani.html": {
+  "sha256": "c564736aea7f076c4b7f4dd104677056d82a8a30ad04b9f59f2f0610d4b5f077",
+  "date": "2026-12-11"
+ },
+ "raaga/ahira-bhairav-hindustani.html": {
+  "sha256": "bde590711e2cf10de20c74fc8dd889addafc915d892b7f7b6142380e902363fc",
+  "date": "2026-12-11"
+ },
+ "raaga/alahaiya-bilaval-hindustani.html": {
+  "sha256": "396d64c4125f46bb197152ace12d7c75022f85d27731712e3075fa2512675dec",
+  "date": "2026-12-11"
+ },
+ "raaga/anandabhairavi.html": {
+  "sha256": "38abbcd358be47bd4f05e42a358224d9186518d1743ecb088994fe7d65e7df74",
+  "date": "2026-12-11"
+ },
+ "raaga/atana.html": {
+  "sha256": "b9828068a30dca4183861745aeb319f300ce05333a4bd09f2d02d73da90cd4ae",
+  "date": "2026-12-11"
+ },
+ "raaga/bagesri-hindustani.html": {
+  "sha256": "053b42c37816a9e3e13f7fe68ece06cf376d5e3660001f2e2c69fcb9f7cdcba9",
+  "date": "2026-12-11"
+ },
+ "raaga/bairagi-hindustani.html": {
+  "sha256": "a43d3451ab36ea586129e838195f8300d3d4352f8a9f8a05b4f718eadf5f5d63",
+  "date": "2026-12-11"
+ },
+ "raaga/basant-hindustani.html": {
+  "sha256": "2e87f35c9ec18ebaea683c4670fb60b82090ca4af427b4acf484218927134b64",
+  "date": "2026-12-11"
+ },
+ "raaga/begada.html": {
+  "sha256": "7b102807d3da1356cc5e1cd94e2c8511c09b70abee98892460d553bf566276bf",
+  "date": "2026-12-11"
+ },
+ "raaga/behag.html": {
+  "sha256": "a5689d26fe035fb9177f1137a66d6004fd652693bbc4db9409f744fdde153e6c",
+  "date": "2026-12-11"
+ },
+ "raaga/bhairav-hindustani.html": {
+  "sha256": "6d21ece8d430ea7bebce729002ed765c31cfa6f4ecb1ef1e2a91dff8cd880b5f",
+  "date": "2026-12-11"
+ },
+ "raaga/bhairavi.html": {
+  "sha256": "6851e55a7fd9a5ff60249918d413b3fd0695ea668c1eabe8d19398158f7f9cca",
+  "date": "2026-12-11"
+ },
+ "raaga/bhup-hindustani.html": {
+  "sha256": "6eb4c068effd7983d6e109173609bcd97e16ea766622982386f191f7acfc3d35",
+  "date": "2026-12-11"
+ },
+ "raaga/bihag-hindustani.html": {
+  "sha256": "dab731f9d4402e7c34c0c3c0cee40ab69380f61eceb939b2921799ade939bb7f",
+  "date": "2026-12-11"
+ },
+ "raaga/bilahari.html": {
+  "sha256": "affa273374988a0031f04fc1ab3ec3c66519a2bee7a73adbfe3dc147ef014794",
+  "date": "2026-12-11"
+ },
+ "raaga/bilasakhani-todi-hindustani.html": {
+  "sha256": "4c8a752615ce9950b36eea95c484831c9ae5d63def20246228c773343b4609a7",
+  "date": "2026-12-11"
+ },
+ "raaga/darbari-hindustani.html": {
+  "sha256": "ad02e2a141be15798f9cea74fbddd6f82faaccd25770613b1ac880305b5c0eaa",
+  "date": "2026-12-11"
+ },
+ "raaga/des-hindustani.html": {
+  "sha256": "58d50e98cb679bb215f1aebe8c6b6d0d5b5068d81398284393416b068832d582",
+  "date": "2026-12-11"
+ },
+ "raaga/devagandhari.html": {
+  "sha256": "a79fd889adb6af23672473a3306d4e8f239b4bedddbcb835d88ef424f8baf5ba",
+  "date": "2026-12-11"
+ },
+ "raaga/dhanyasi.html": {
+  "sha256": "e1aeb84b25a474e6061fed233f29282c7077c94dce3c80c108947056a9a46fb8",
+  "date": "2026-12-11"
+ },
+ "raaga/gaud-malhar-hindustani.html": {
+  "sha256": "1036f99e772367eeb0140cef94475b46e3d146cdbd8bb8df7f87ec3c977dd61d",
+  "date": "2026-12-11"
+ },
+ "raaga/gaula.html": {
+  "sha256": "006ae116ff85b75863bb8cdf511503cc68a321725f9bc507706147019e85dbed",
+  "date": "2026-12-11"
+ },
+ "raaga/hamsadhvani-hindustani.html": {
+  "sha256": "cc34639e519d3afa2d7cc6f3fff8e9a71269b96e1544bd9668b83a7d3d790d75",
+  "date": "2026-12-11"
+ },
+ "raaga/harikambhoji.html": {
+  "sha256": "16a8034b9c9da1c38daa1563971b359d8ccb10e998103e6dfc18e948316ce2ac",
+  "date": "2026-12-11"
+ },
+ "raaga/husseni.html": {
+  "sha256": "4df903bf1db9eb9631f139ca370a3f31532f5ef0f4f58af9e92a46f1d711e36e",
+  "date": "2026-12-11"
+ },
+ "raaga/index.html": {
+  "sha256": "0ac9c57436e1cae7f6abfc4162257b652256624b6c7acd4369a27d2cb3c86322",
+  "date": "2026-12-11"
+ },
+ "raaga/jog-hindustani.html": {
+  "sha256": "da4360c42bba184c220a690b619951524ca1281b50f7605cb68f00d1c8dd0506",
+  "date": "2026-12-11"
+ },
+ "raaga/kalyani.html": {
+  "sha256": "82014195df23812b5c49752c08b4207fd9152eeaaa3f7a2434475afe85ade98d",
+  "date": "2026-12-11"
+ },
+ "raaga/kamas.html": {
+  "sha256": "1b1eeb929f544c64c5e3ebd0bba66174a19d0ed43daade30f1070ba7b3e7120b",
+  "date": "2026-12-11"
+ },
+ "raaga/kamavardani.html": {
+  "sha256": "1f46456a976f1954ddf8f29dd96615c095d83731843ee23ccf3ce3380282bb8f",
+  "date": "2026-12-11"
+ },
+ "raaga/kambhoji.html": {
+  "sha256": "8904eae7c59fa2e2adc05edc84e5442d4f38941aa730822dc784dab96dba61dc",
+  "date": "2026-12-11"
+ },
+ "raaga/kanada.html": {
+  "sha256": "d081e5a97f15525ab21ec5d75b43cf9eba64ee1320068f6e906e1f81e25855a2",
+  "date": "2026-12-11"
+ },
+ "raaga/kapi.html": {
+  "sha256": "40e7d3fad497070b547b1b78676be7233263f619dcfff93bde52d7f96dd4ce06",
+  "date": "2026-12-11"
+ },
+ "raaga/kedar-hindustani.html": {
+  "sha256": "d5e6eb6b15594bcb4986b638a46c38ef450422f7accb5d7607f0b486e5692cf0",
+  "date": "2026-12-11"
+ },
+ "raaga/kedaragaula.html": {
+  "sha256": "34e707b87c648a6082b99330ab43f26374c28dede374897b7bdbb7032eaec93f",
+  "date": "2026-12-11"
+ },
+ "raaga/khamaj-hindustani.html": {
+  "sha256": "e7a3b5248417fb0e4bd726d482a94ec2f3e3aa073af133a93fed97918083fdfd",
+  "date": "2026-12-11"
+ },
+ "raaga/kharaharapriya.html": {
+  "sha256": "c643c9fe7f8f91b0a81e4c2689197561c79800f35df1fe3c6df441d2fe5e9ff4",
+  "date": "2026-12-11"
+ },
+ "raaga/lalit-hindustani.html": {
+  "sha256": "35ca6e3707730e9c981c90801c575b6f8432a5a17d6a474486c59dc467a45151",
+  "date": "2026-12-11"
+ },
+ "raaga/madhukauns-hindustani.html": {
+  "sha256": "282b834d3319936757022acec9396439d5dfe79d6a74425cb9063162b186c7ae",
+  "date": "2026-12-11"
+ },
+ "raaga/madhuvanti-hindustani.html": {
+  "sha256": "ef1b4718095bc7f633a546d33fa420e46f8195e608b7b4db69a2dd1703d862a4",
+  "date": "2026-12-11"
+ },
+ "raaga/madhyamavati.html": {
+  "sha256": "873ca07da2c5b2301f7c6bf272cd8cce470be1e7f258a1856c3108073792479b",
+  "date": "2026-12-11"
+ },
+ "raaga/malkauns-hindustani.html": {
+  "sha256": "efeb800f591485b1166e4f863bd22997674d13c05444d6bab52e7d0288406bea",
+  "date": "2026-12-11"
+ },
+ "raaga/marubihag-hindustani.html": {
+  "sha256": "c61c9581f5ccb7c24ca39fae200e4b3dded1a03b2fae2bdf49663673feb0a38e",
+  "date": "2026-12-11"
+ },
+ "raaga/marva-hindustani.html": {
+  "sha256": "68dd0561bd2a2ea1142ea6cfdedaa22f5e4d153549604ed1032474a33548b298",
+  "date": "2026-12-11"
+ },
+ "raaga/mayamalavagaula.html": {
+  "sha256": "ad4827efb2d45b68f043c5249b312c1d08e9a2dc7d45f2ec8b15ccacd04e1951",
+  "date": "2026-12-11"
+ },
+ "raaga/miyan-malhar-hindustani.html": {
+  "sha256": "f32fe83713e0a0ca7168eceb1b8d890cd24b0eb309c069e67428877402f4a8a8",
+  "date": "2026-12-11"
+ },
+ "raaga/mohanam.html": {
+  "sha256": "2082ce1f7c6492bc393e4a4f9eace2f788c5805931dcaa604d58f3349d52945d",
+  "date": "2026-12-11"
+ },
+ "raaga/mukhari.html": {
+  "sha256": "532a22d8a43a47acce6606085329664b22a7ec9e7428e8d9d4ccfb66f1ce19bc",
+  "date": "2026-12-11"
+ },
+ "raaga/nata.html": {
+  "sha256": "76fc994de15134e66c0047cbf256a3a5eb395f3a09fd7ee48e89b21c059b8501",
+  "date": "2026-12-11"
+ },
+ "raaga/natakurinji.html": {
+  "sha256": "50d88494666368ab662f3bad470883b98bd1220ade28599659ddde8a364e868d",
+  "date": "2026-12-11"
+ },
+ "raaga/puriya-dhanasri-hindustani.html": {
+  "sha256": "dfc383798b69a029956fdfd2d3a1ae2fb1bbf2dc093f8d9a583cbc5b6203aea7",
+  "date": "2026-12-11"
+ },
+ "raaga/purvikalyani.html": {
+  "sha256": "0c6be46c7d3be3dd048120b39e0d2b2eaf36899eab591e559410d55766008d6f",
+  "date": "2026-12-11"
+ },
+ "raaga/ragesri-hindustani.html": {
+  "sha256": "8d2bbfe36d3096839f1113d51af813fc36357b14b9d79d3f74c46fc8f7265e0e",
+  "date": "2026-12-11"
+ },
+ "raaga/ritigaula.html": {
+  "sha256": "414a3360451be35bd2d47fec2593f191e3e6ca89702dd8821a25ac3763a170b1",
+  "date": "2026-12-11"
+ },
+ "raaga/sahana.html": {
+  "sha256": "4b7b4dcff01cd526f206f32261a3aec545827dabc4b1945a1ca9bf6b3da2aa6b",
+  "date": "2026-12-11"
+ },
+ "raaga/sama.html": {
+  "sha256": "53a3a726283a28fb25e68d67bb5e2ea2679155aac8f77a2c04ce2a34d4dae649",
+  "date": "2026-12-11"
+ },
+ "raaga/sankarabharanam.html": {
+  "sha256": "8a07c648ccc544e0aecedf3cb8c8273871bf2bca93200a50ca53f83f541e8c4b",
+  "date": "2026-12-11"
+ },
+ "raaga/sanmukhapriya.html": {
+  "sha256": "3f3a99a008f0767095d943cbf0ca5fc8858b343892ec44b9fbdeebc9e45d6f9c",
+  "date": "2026-12-11"
+ },
+ "raaga/saveri.html": {
+  "sha256": "d8931be75b363bde17266f96e264603ec4cc988608ca046e20a4a6233d59ff34",
+  "date": "2026-12-11"
+ },
+ "raaga/sencurutti.html": {
+  "sha256": "5949eab1cb03c1405ee7976958e53986042753ec20ee403636222ac1f28dea14",
+  "date": "2026-12-11"
+ },
+ "raaga/sindhubhairavi.html": {
+  "sha256": "0618c4377b8d9a83e8b6db4f5c66d8fccea7562199ac7dea56f3d87059ab3c98",
+  "date": "2026-12-11"
+ },
+ "raaga/sri-hindustani.html": {
+  "sha256": "cf8d2958b888f5c97fd93055fe96d8bf33976c8363afef6fbef184f872f99a38",
+  "date": "2026-12-11"
+ },
+ "raaga/sri.html": {
+  "sha256": "5a3fddf5a296ae36b98d2f872947496e0d988b5a46bbbe3ecd7afce0621d9b02",
+  "date": "2026-12-11"
+ },
+ "raaga/sriranjani.html": {
+  "sha256": "8b4b336b8df6973b6ebf16dd4795efac56e5a55bcef3b619fd28fd841d1df655",
+  "date": "2026-12-11"
+ },
+ "raaga/suddh-sarang-hindustani.html": {
+  "sha256": "49e0503c0f1fb60caa11cb2ce8e824a2a41bb3a2199b25f2785664577b84fed6",
+  "date": "2026-12-11"
+ },
+ "raaga/surati.html": {
+  "sha256": "00239fb60938c2176cafdbd9198e0454bd570b55f258c88e001bf1224fba2cc2",
+  "date": "2026-12-11"
+ },
+ "raaga/todi-hindustani.html": {
+  "sha256": "e6ee444d11c1cbbd8df5515c74c4089ab38ff019c9cea15c126dcc0f0e32b1b5",
+  "date": "2026-12-11"
+ },
+ "raaga/todi.html": {
+  "sha256": "3a4d8b46aa54a80e601ee438a97e9717f1e6af2ad6726275c77898b15f8670f6",
+  "date": "2026-12-11"
+ },
+ "raaga/varali.html": {
+  "sha256": "ed0fc14234396a75c34c9907cee7149e1aa375473926a079fd55f316c7132038",
+  "date": "2026-12-11"
+ },
+ "raaga/yadukula-kamboji.html": {
+  "sha256": "c2873efdbc08af714b3685d2f9e2cb9cccd6822dc29e4830530750ba891bbc4c",
+  "date": "2026-12-11"
+ },
+ "raaga/yaman-kalyan-hindustani.html": {
+  "sha256": "6158a035c6610d356e9af807f44fe8fe3816e01a7690f6c2df132a5462b4631c",
+  "date": "2026-12-11"
+ }
+}

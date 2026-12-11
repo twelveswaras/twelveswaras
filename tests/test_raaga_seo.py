@@ -24,8 +24,8 @@ YAMAN = {"thaat": "Kalyan", "jati": "sampurna (7)", "aroha": "N. R G M P D N S'"
          "tell": "Tivra Ma throughout.", "confusing_with": "Bhoop", "sources": ["https://en.wikipedia.org/wiki/Yaman"]}
 
 
-def page(name, ref, trad="carnatic", swaras=("S", "R2", "G3", "P", "D2")):
-    return B.build_page(name, list(swaras), ref, [], B.TRAD[trad])
+def page(name, ref, trad="carnatic", swaras=("S", "R2", "G3", "P", "D2"), **links):
+    return B.build_page(name, list(swaras), ref, [], B.TRAD[trad], **links)
 
 
 def ld(html):
@@ -44,8 +44,9 @@ def test_a_carnatic_title_and_description_say_what_people_search():
     title = re.search(r"<title>(.*?)</title>", h).group(1)
     assert title == "Mohanam raga: arohanam, avarohanam and songs · twelveswaras"
     desc = re.search(r'<meta name="description" content="([^"]*)"', h).group(1)
-    assert desc.startswith("Mohanam arohanam S R2 G3 P D2 S, avarohanam S D2 P G3 R2 S. "
-                           "Mohanam (Mōhanaṁ) raga: an audava (five-note) janya of melakarta 28, Harikambhoji.")
+    assert desc.startswith("Mohanam ragam (Mōhanaṁ): play the scale, hear how it moves and find its kritis. "
+                           "Arohanam S R2 G3 P D2 S. Mohanam is an audava (five-note) janya of melakarta 28, Harikambhoji.")
+    assert "avarohanam" not in desc                                     # the full answer stays on the page
     assert "Mohana Rama" in desc and "a audava" not in desc
     assert f'<meta property="og:title" content="{title}">' in h
     assert '<h1 class="title">Mōhanaṁ</h1>' in h                       # the page keeps the name's own spelling
@@ -69,8 +70,9 @@ def test_a_hindustani_page_says_raag_aroh_avroh_pakad_thaat_and_time():
     title = re.search(r"<title>(.*?)</title>", h).group(1)
     assert title == "Raag Yaman kalyan (Hindustani): aroh, avroh and pakad · twelveswaras"
     desc = re.search(r'<meta name="description" content="([^"]*)"', h).group(1)
-    assert desc.startswith("Raag Yaman kalyan aroh N. R G M P D N S&#x27;, avroh S&#x27; N D P M G R S. "
-                           "Raag Yaman kalyan (Yaman kalyāṇ): Kalyan thaat, sampurna (7). Pakad N. R G, R G, P M G R, S.")
+    assert desc.startswith("Raag Yaman kalyan (Yaman kalyāṇ): play the scale, hear its pakad and how it moves. "
+                           "Aroh N. R G M P D N S&#x27;. Kalyan thaat, sampurna (7). Pakad N. R G, R G, P M G R, S.")
+    assert "avroh" not in desc
     term, faq = ld(h)
     assert term["alternateName"] == ["Yaman kalyan", "Raag Yaman kalyan", "Rag Yaman kalyan"]
     qa = {q["name"]: q["acceptedAnswer"]["text"] for q in faq["mainEntity"]}
@@ -82,7 +84,7 @@ def test_a_hindustani_page_says_raag_aroh_avroh_pakad_thaat_and_time():
 def test_missing_facts_leave_no_empty_sentence_or_question():
     h = page("Abhōgi", {"tell": "Sweet."})
     desc = re.search(r'<meta name="description" content="([^"]*)"', h).group(1)
-    assert "Arohanam ," not in desc and "None" not in desc and desc.startswith("Abhogi (Abhōgi) raga:")
+    assert "Arohanam ," not in desc and "None" not in desc and desc.startswith("Abhogi ragam (Abhōgi): play the scale")
     assert len(ld(h)) == 1                                                # no FAQ without answers
 
 
@@ -110,8 +112,8 @@ def test_a_melakarta_raaga_says_so_and_composers_stay_out_of_the_description():
                kritis="Marivere Gati – Syama Sastri; Chakkani Raja (Tyagaraja); Mitri Bhagyame, Tyagaraja")
     h = page("Karaharapriya", ref, swaras=("S", "R2", "G2", "M1", "P", "D2", "N2"))
     desc = re.search(r'<meta name="description" content="([^"]*)"', h).group(1)
-    assert desc.startswith("Kharaharapriya arohanam S R2 G2 M1 P D2 N2 S, avarohanam S N2 D2 P M1 G2 R2 S. "
-                           "Kharaharapriya raga: a sampurna (seven-note) raaga, melakarta 22. ")
+    assert desc.startswith("Kharaharapriya ragam: play the scale, hear how it moves and find its kritis. "
+                           "Arohanam S R2 G2 M1 P D2 N2 S. Kharaharapriya is a sampurna (seven-note) raaga, melakarta 22. ")
     assert "Kritis: Marivere Gati, Chakkani Raja, Mitri Bhagyame." in desc
     qa = {q["name"]: q["acceptedAnswer"]["text"] for q in ld(h)[1]["mainEntity"]}
     assert qa["Is Kharaharapriya a melakarta raga?"] == "Yes: melakarta 22."
@@ -174,17 +176,20 @@ def test_bhashanga_is_a_carnatic_word_only():
     assert B.heading(8, {}, False, "S R2 G3 P D2 S", "S N3 D2 P M1 G3 R2 S")[0] == \
         "audava-sampurna (five notes up, seven down) bhashanga"
 
-# --- the description leads with the scale, so search results show both lines ---------------------
+# --- the description gives a reason to click, then the arohanam, inside what Google shows --------
+# Sama (Search Console, Nov-Dec 2026): 4 clicks on 136 impressions while its result showed the old
+# description, 0 on 205 once it showed both scales. A result that answers the query gets no click.
 
-def test_every_built_description_shows_both_scales_before_google_cuts_it():
-    # Google shows about the first 155-160 characters of a description.
+def test_every_built_description_offers_the_page_and_the_arohanam_before_google_cuts_it():
     root = Path(__file__).resolve().parent.parent / "site" / "raaga"
     seen = 0
     for f in sorted(root.glob("*.html")):
         if f.name == "index.html":
             continue
         desc = re.search(r'<meta name="description" content="([^"]*)"', f.read_text()).group(1)
-        m = re.search(r"(?:avarohanam|avroh) ([^.]*)\.", desc)
+        assert "avarohanam" not in desc and "avroh" not in desc, f.name
+        assert "play the scale" in desc[:80], f.name
+        m = re.search(r"(?:Arohanam|Aroh) ([^.]|\.(?! ))*\.", desc)     # notation may carry "N." (lower octave)
         if m:
             seen += 1
             assert m.end() <= 160, (f.name, m.end())
@@ -243,7 +248,7 @@ def test_the_scale_shows_notation_and_keeps_the_research_note_below_it():
 def test_description_and_faq_carry_only_the_notation():
     h = page("Mōhanaṁ", NOTED)
     desc = re.search(r'<meta name="description" content="([^"]*)"', h).group(1)
-    assert "arohanam S R2 G3 P D2 S, avarohanam S D2 P G3 R2 S." in desc
+    assert "Arohanam S R2 G3 P D2 S." in desc
     assert "most-cited" not in desc and "Wikipedia" not in desc
     qa = {q["name"]: q["acceptedAnswer"]["text"] for q in ld(h)[1]["mainEntity"]}
     assert qa["What is the arohanam and avarohanam of Mohanam?"] == "Arohanam: S R2 G3 P D2 S. Avarohanam: S D2 P G3 R2 S."
@@ -267,3 +272,80 @@ def test_pages_say_the_facts_are_checked_but_not_yet_reviewed_by_a_musician():
         assert REVIEW in h
         assert not re.search(r"pending (a musician|review)", h) and "preview, draft" not in h
     assert 'class="draftbar"' in page("Yaman", YAMAN, "hindustani")   # a visible marker stays on the page
+
+
+# --- links between pages: each raaga page is one click from its relatives -------------------------
+
+RAAGA = Path(__file__).resolve().parent.parent / "site" / "raaga"
+
+
+def _hrefs(html):
+    return re.findall(r'href="([^"]*)"', html)
+
+
+def test_the_index_and_cousins_link_the_address_google_indexes_not_a_redirect():
+    # /raaga/x.html answers 308 to /raaga/x; a link should not cost a redirect
+    idx = (RAAGA / "index.html").read_text()
+    cards = re.findall(r'<a class="card" href="([^"]*)"', idx)
+    assert len(cards) == 70 and not [h for h in cards if h.endswith(".html")]
+    assert all((RAAGA / f"{h}.html").exists() for h in cards)
+    for f in RAAGA.glob("*.html"):
+        assert not [h for h in _hrefs(f.read_text()) if re.fullmatch(r"[a-z-]+\.html", h)], f.name
+
+
+def test_a_janya_links_its_parent_melakarta_when_it_has_a_page():
+    h = page("Mōhanaṁ", MOHANAM, mela_pages={28: "harikambhoji"})
+    assert 'janya of melakarta 28, <a href="harikambhoji">Harikambhoji</a>' in h
+    assert '<a href="harikambhoji">' not in page("Mōhanaṁ", MOHANAM)    # no page, no link
+    built = (RAAGA / "sahana.html").read_text()
+    assert '<a href="harikambhoji">Harikambhoji</a>' in built
+
+
+def test_a_melakarta_does_not_link_itself():
+    ref = dict(MOHANAM, parent_mela="28th melakarta, it is itself the melakarta")
+    assert '<a href="harikambhoji">' not in page("Harikāmbhōji", ref, mela_pages={28: "harikambhoji"})
+
+
+def test_easy_to_confuse_links_the_raagas_that_have_pages_and_only_a_single_name():
+    ref = dict(MOHANAM, confusing_with="Bhairavi (esp.); Bhairavi, Mukhari (allied); Malavi")
+    h = page("Mōhanaṁ", ref, pages={"bhairavi": "bhairavi", "mukhari": "mukhari"})
+    assert '<a class="card" href="bhairavi">Bhairavi (esp.)</a>' in h
+    assert '<div class="card">Bhairavi, Mukhari (allied)</div>' in h      # a list of names is not one link
+    assert '<div class="card">Malavi</div>' in h
+    assert '<a class="card" href="mukhari">' in (RAAGA / "bhairavi.html").read_text()
+
+
+def test_the_homepage_links_popular_raaga_pages():
+    home = _home()
+    links = re.findall(r'href="raaga/([a-z-]+)"', home)
+    assert len(set(links)) >= 8
+    assert all((RAAGA / f"{x}.html").exists() for x in links)
+    for x in ("sahana", "sama", "saveri", "kalyani"):
+        assert x in links
+
+
+# --- the sitemap says when each page last changed, so Google knows what to re-read ----------------
+
+def test_every_sitemap_url_has_a_lastmod():
+    sm = (Path(__file__).resolve().parent.parent / "site" / "sitemap.xml").read_text()
+    urls = re.findall(r"<url>(.*?)</url>", sm)
+    assert len(urls) >= 75
+    assert all(re.search(r"<lastmod>\d{4}-\d{2}-\d{2}</lastmod>", u) for u in urls)
+
+
+def test_lastmod_moves_only_when_the_page_changes():
+    dates = {"raaga/sama.html": {"sha256": "aaa", "date": "2026-11-26"}}
+    assert B.lastmod("raaga/sama.html", "aaa", dates, "2026-12-11") == "2026-11-26"
+    assert B.lastmod("raaga/sama.html", "bbb", dates, "2026-12-11") == "2026-12-11"
+    assert dates["raaga/sama.html"] == {"sha256": "bbb", "date": "2026-12-11"}
+    assert B.lastmod("raaga/new.html", "ccc", dates, "2026-12-11", first="2026-10-01") == "2026-10-01"
+
+
+def test_the_sitemap_dates_match_the_pages_as_committed():
+    # a page edited by hand (the home page, about) needs `python -m tools.build_pages` to move its lastmod
+    import hashlib
+    site = Path(__file__).resolve().parent.parent / "site"
+    dates = json.loads((Path(B.ROOT) / "tools" / "sitemap-dates.json").read_text())
+    stale = [rel for rel, d in dates.items()
+             if hashlib.sha256((site / rel).read_bytes()).hexdigest() != d["sha256"]]
+    assert not stale, f"run python -m tools.build_pages to date these sitemap pages: {stale}"

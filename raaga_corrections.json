@@ -41,6 +41,30 @@
      "https://darbar.org/raga/sama/"
     ]
    }
+  ],
+  "Harikāmbhōji": [
+   {
+    "field": "parent_mela",
+    "was": "28 Harikambhoji",
+    "now": "28th melakarta (Harikambhoji is itself the melakarta)",
+    "why": "Harikambhoji is the 28th melakarta, not a janya of it; the reference gave only the number, so the page called it a janya.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Harikambhoji",
+     "https://www.karnatik.com/ragash.shtml"
+    ]
+   }
+  ],
+  "Kalyāṇi": [
+   {
+    "field": "parent_mela",
+    "was": "65th melakarta, Mechakalyani",
+    "now": "65th melakarta (Mechakalyani; Kalyani is itself the melakarta)",
+    "why": "Kalyani is the usual name of the 65th melakarta, Mechakalyani, not a janya of it.",
+    "sources": [
+     "https://en.wikipedia.org/wiki/Kalyani_(raga)",
+     "https://www.karnatik.com/ragask.shtml"
+    ]
+   }
   ]
  },
  "hindustani": {
