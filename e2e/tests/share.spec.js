@@ -33,7 +33,7 @@ test('a confident result shares its raaga page through the share sheet', async (
 
   await page.locator('#r-share').click();
   const [d] = await page.evaluate(() => window.__shared);
-  expect(d.url).toBe('https://twelveswaras.com/raaga/kalyani.html');
+  expect(d.url).toBe('https://twelveswaras.com/raaga/kalyani');
   expect(d.text).toBe('twelveswaras heard Kalyāṇi (Carnatic). How to hear it:');
   await expect.poll(() => events.map((e) => e.event)).toContain('share');
 });
@@ -51,7 +51,7 @@ test('a Hindustani best guess says so and links its own page', async ({ page }) 
 
   await page.locator('#r-share').click();
   const [d] = await page.evaluate(() => window.__shared);
-  expect(d.url).toBe('https://twelveswaras.com/raaga/bhup-hindustani.html');
+  expect(d.url).toBe('https://twelveswaras.com/raaga/bhup-hindustani');
   expect(d.text).toBe('twelveswaras thinks this is Bhūp (Hindustani). How to hear it:');
 });
 
@@ -64,7 +64,7 @@ test('without a share sheet it copies the text and link, and says so', async ({ 
   const btn = page.locator('#r-share');
   await btn.click();
   const [d] = await page.evaluate(() => window.__shared);
-  expect(d.copied).toBe('twelveswaras heard Kalyāṇi (Carnatic). How to hear it: https://twelveswaras.com/raaga/kalyani.html');
+  expect(d.copied).toBe('twelveswaras heard Kalyāṇi (Carnatic). How to hear it: https://twelveswaras.com/raaga/kalyani');
   await expect(btn).toHaveText('Copied');
 });
 

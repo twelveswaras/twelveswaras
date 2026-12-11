@@ -424,6 +424,20 @@
       <a href="https://github.com/twelveswaras">github</a>
       <a href="https://github.com/twelveswaras/twelveswaras/blob/main/PDGI.md">a digital commons</a>
     </div>
+    <nav class="links" aria-label="Raaga pages">
+      <a href="raaga/kalyani">Kalyani</a>
+      <a href="raaga/todi">Todi</a>
+      <a href="raaga/sankarabharanam">Sankarabharanam</a>
+      <a href="raaga/kharaharapriya">Kharaharapriya</a>
+      <a href="raaga/mohanam">Mohanam</a>
+      <a href="raaga/bhairavi">Bhairavi</a>
+      <a href="raaga/sahana">Sahana</a>
+      <a href="raaga/sama">Sama</a>
+      <a href="raaga/saveri">Saveri</a>
+      <a href="raaga/yaman-kalyan-hindustani">Yaman</a>
+      <a href="raaga/bhairav-hindustani">Bhairav</a>
+      <a href="raaga/darbari-hindustani">Darbari</a>
+    </nav>
   </div>
 </footer>
 
@@ -669,11 +683,11 @@
       leadEl.textContent = (lockTrad==='hindustani' ? 'Hindustani · ' : '') + heard;
       ragaEl.textContent=lockName; ragaEl.className='rec-raga show'+(sure?' done':'');
       top3El.classList.toggle('done',sure); rows(top3,true); guides.className='rec-guides hide';
-      // "How to hear" page: Carnatic at raaga/<slug>.html, Hindustani at raaga/<slug>-hindustani.html
+      // "How to hear" page: Carnatic at raaga/<slug>, Hindustani at raaga/<slug>-hindustani (the address Google indexes)
       // (the -hindustani suffix keeps the two Todi/Sri pages distinct). Only offered for a known
       // tradition, so an unknown label never links to a 404.
-      var page = lockTrad==='carnatic' ? slug(lockName)+'.html'
-        : lockTrad==='hindustani' ? slug(lockName)+'-hindustani.html' : '';
+      var page = lockTrad==='carnatic' ? slug(lockName)
+        : lockTrad==='hindustani' ? slug(lockName)+'-hindustani' : '';
       shared = page ? { page: page, name: lockName, trad: lockTrad, sure: sure } : null;
       setC('<div class="rec-entry"><button class="rbtn again" id="r-again">Listen again</button>'
         +(page ? '<a class="rlearn" id="r-learn" href="raaga/'+page+'">↗ How to hear '+lockName+'</a>'

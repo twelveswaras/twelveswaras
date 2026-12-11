@@ -413,7 +413,7 @@
     "Harikambhoji ragam"
    ],
    "kind": "sampurna (seven-note)",
-   "parent": "28 Harikambhoji",
+   "parent": "28th melakarta (Harikambhoji is itself the melakarta)",
    "arohanam": "S R2 G3 M1 P D2 N2 S",
    "avarohanam": "S N2 D2 P M1 G3 R2 S",
    "notes": {
@@ -509,7 +509,7 @@
     "Kalyani ragam"
    ],
    "kind": "sampurna (seven-note)",
-   "parent": "65th melakarta, Mechakalyani",
+   "parent": "65th melakarta (Mechakalyani; Kalyani is itself the melakarta)",
    "arohanam": "S R2 G3 M2 P D2 N3 S",
    "avarohanam": "S N3 D2 P M2 G3 R2 S",
    "notes": {

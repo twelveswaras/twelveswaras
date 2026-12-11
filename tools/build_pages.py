@@ -18,9 +18,12 @@ a real sung rendition with gamaka is future work (the audio commons).
 """
 from __future__ import annotations
 
+import datetime
+import hashlib
 import html
 import json
 import re
+import subprocess
 import unicodedata
 from pathlib import Path
 
@@ -31,6 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 GUIDE = ROOT / "raaga_guide.json"
 REF = ROOT / "supporting-docs" / "raaga_reference_draft.json"
 OUT = ROOT / "site" / "raaga"
+DATES = ROOT / "tools" / "sitemap-dates.json"   # each sitemap page's hash and the day it last changed
 
 COUNT_LABEL = {5: "audava (five-note)", 6: "shadava (six-note)", 7: "sampurna (seven-note)"}
 LETTER_WORDS = {
@@ -491,11 +495,26 @@ def hear_section(ref: dict, trad: dict = TRAD["carnatic"]) -> str:
             + dl + "\n    </dl>\n  </section>")
 
 
-def confuse_section(ref: dict) -> str:
+def page_key(name: str) -> str:
+    """How a raaga named in free text is matched to a page: its plain spelling, as a slug."""
+    return slug(plain(name.strip()))
+
+
+def confuse_card(item: str, pages: dict) -> str:
+    """A confused-with raaga links to its page when the item names exactly one raaga we have a page
+    for ("Bhairavi (esp.)"); a list of names or a raaga without a page stays plain text."""
+    name = item.split(" (")[0]
+    target = None if "," in name else pages.get(page_key(name))
+    if target:
+        return f'      <a class="card" href="{target}">{esc(item)}</a>'
+    return f'      <div class="card">{esc(item)}</div>'
+
+
+def confuse_section(ref: dict, pages: dict | None = None) -> str:
     its = items(ref.get("confusing_with", ""))
     if not its:
         return ""
-    cards = "\n".join(f'      <div class="card">{esc(x)}</div>' for x in its)
+    cards = "\n".join(confuse_card(x, pages or {}) for x in its)
     return ('\n  <section>\n    <h2>Easy to confuse with</h2>\n    <div class="cards">\n'
             + cards + "\n    </div>\n  </section>")
 
@@ -518,13 +537,17 @@ def cousins_section(cousins: list[str]) -> str:
     if not cousins:
         return ""
     cards = "\n".join(
-        f'      <a class="card" href="{slug(c)}.html">{esc(shown(c))}</a>' for c in cousins)
+        f'      <a class="card" href="{slug(c)}">{esc(shown(c))}</a>' for c in cousins)
     return ('\n  <section>\n    <h2>Modal cousins</h2>\n'
             '    <p style="margin:0 0 12px">The same set of notes heard with a different note as Sa'
             ' (graha bhedam). These raagas share this scale-shape.</p>\n'
             '    <div class="cards">\n' + cards + "\n    </div>\n  </section>")
 
 
+# CLICK_FIRST: the description opens with what the page offers (hear it, play it, its songs), then only
+# the arohanam. With both scales in the result, the search is answered on Google's page: /raaga/sama had
+# 4 clicks on 136 impressions on its old description and 0 on 205 once it showed both (Nov-Dec 2026).
+# The avarohanam stays on the page and in the FAQ.
 def search_words(name: str, ref: dict, label: str, hin: bool, aro: str, ava: str):
     """The page's title, description, alternate names and FAQ, in the words people search with: the name without
     diacritics, "raga"/"ragam" (Carnatic) or "raag" (Hindustani), arohanam and avarohanam (aroh and avroh), the parent
@@ -539,12 +562,12 @@ def search_words(name: str, ref: dict, label: str, hin: bool, aro: str, ava: str
         thaat, jati, pakad, samay = (ref.get(k, "") for k in ("thaat", "jati", "pakad", "samay"))
         title = f"Raag {p} (Hindustani): aroh, avroh and pakad · twelveswaras"
         head = ", ".join(x for x in (f"{thaat} thaat" if thaat else "", jati) if x) or "a Hindustani raaga"
-        desc = " ".join(x for x in (                # the scale first: Google shows ~155 characters
-            f"Raag {p} aroh {aro}, avroh {ava}." if aro and ava else "",
-            f"Raag {p}{also}: {head}.",
+        desc = " ".join(x for x in (                # Google shows ~155 characters; see CLICK_FIRST
+            f"Raag {p}{also}: play the scale, hear {'its pakad and ' if pakad else ''}how it moves.",
+            f"Aroh {aro}." if aro else "",
+            f"{head[0].upper()}{head[1:]}.",
             f"Pakad {pakad}." if pakad else "",
-            f"Vadi {ref['vadi']}, samvadi {ref['samvadi']}." if ref.get("vadi") and ref.get("samvadi") else "",
-            "How to hear it, and raagas it is confused with.") if x)
+            f"Vadi {ref['vadi']}, samvadi {ref['samvadi']}." if ref.get("vadi") and ref.get("samvadi") else "") if x)
         names = [p, f"Raag {p}", f"Rag {p}"]
         if aro and ava:
             faq.append((f"What is the aroh and avroh of raag {p}?", f"Aroh: {aro}. Avroh: {ava}."))
@@ -565,11 +588,11 @@ def search_words(name: str, ref: dict, label: str, hin: bool, aro: str, ava: str
             head = f"{kind} janya of melakarta {m[0]}, {m[1]}"
         else:
             head = f"{kind} Carnatic raaga"
-        desc = " ".join(x for x in (                # the scale first: Google shows ~155 characters
-            f"{p} arohanam {aro}, avarohanam {ava}." if aro and ava else "",
-            f"{p}{also} raga: {head}.",
-            f"Kritis: {', '.join(kriti_names)}." if kritis else "",
-            "How to hear it, and raagas it is confused with.") if x)
+        desc = " ".join(x for x in (                # Google shows ~155 characters; see CLICK_FIRST
+            f"{p} ragam{also}: play the scale, hear how it moves{' and find its kritis' if kritis else ''}.",
+            f"Arohanam {aro}." if aro else "",
+            f"{p} is {head}.",
+            f"Kritis: {', '.join(kriti_names)}." if kritis else "") if x)
         names = [p, f"{p} raga", f"{p} ragam"]
         if aro and ava:
             faq.append((f"What is the arohanam and avarohanam of {p}?", f"Arohanam: {aro}. Avarohanam: {ava}."))
@@ -742,7 +765,10 @@ def reference_record(name: str, swaras: list[str], ref: dict, trad: dict = TRAD[
 
 
 def build_page(name: str, swaras: list[str], ref: dict, cousins: list[str],
-               trad: dict = TRAD["carnatic"]) -> str:
+               trad: dict = TRAD["carnatic"], pages: dict | None = None,
+               mela_pages: dict | None = None) -> str:
+    """pages: page_key -> page address, for the raagas of this tradition that have one; mela_pages:
+    melakarta number -> page address. Both link the page to its relatives; neither is needed."""
     hin = trad["word"] == "Hindustani"
     word = trad["word"]
     spelled = name                  # the dataset's (and the model's) spelling
@@ -775,6 +801,10 @@ def build_page(name: str, swaras: list[str], ref: dict, cousins: list[str],
     known = plain(name)
     if known != name:
         struct_html += f'\n    <p class="struct">Also written {esc(known)}.</p>'
+    m = None if hin else mela(ref.get("parent_mela", ""))
+    if m and not m[2] and (mela_pages or {}).get(m[0]):
+        struct_html += (f'\n    <p class="struct">A janya of melakarta {m[0]}, '
+                        f'<a href="{mela_pages[m[0]]}">{esc(m[1])}</a>.</p>')
     aro_field, ava_field = scale_fields(ref, hin)
     aro_html, ava_html = scale_html(aro_field), scale_html(ava_field)
 
@@ -816,7 +846,7 @@ def build_page(name: str, swaras: list[str], ref: dict, cousins: list[str],
                          "with its ascending and descending scale."),
         "__WHEEL_ALT__": esc(f"Swara wheel for {name}: {' '.join(swaras)}."),
         "__AROHANA__": aro_html, "__AVAROHANA__": ava_html,
-        "__HEAR__": hear_section(ref, trad), "__CONFUSE__": confuse_section(ref),
+        "__HEAR__": hear_section(ref, trad), "__CONFUSE__": confuse_section(ref, pages),
         "__LISTEN__": listen_section(ref, known),
         "__ARO_LABEL__": c["aro_label"], "__AVA_LABEL__": c["ava_label"],
         "__COUSINS__": cousins_section(cousins),
@@ -888,7 +918,7 @@ def build_index(guide: dict, ref: dict, hguide: dict | None = None, href: dict |
             if nm in CONTESTED:
                 tags += '<span class="tag q" title="parent mēḷa is debated across sources">mēḷa?</span>'
             cards.append(
-                f'      <a class="card" href="{slug(nm)}.html">'
+                f'      <a class="card" href="{slug(nm)}">'
                 f'<div class="cn"><span class="name">{esc(shown(nm))}</span>{tags}</div>'
                 f'<div class="chips">{swara_chips(swaras)}</div></a>')
         sections.append(
@@ -915,7 +945,7 @@ def build_index(guide: dict, ref: dict, hguide: dict | None = None, href: dict |
             if not members:
                 continue
             cards = [
-                f'      <a class="card" href="{slug(nm, "-hindustani")}.html">'
+                f'      <a class="card" href="{slug(nm, "-hindustani")}">'
                 f'<div class="cn"><span class="name">{esc(nm)}</span></div>'
                 f'<div class="chips">{swara_chips(hguide[nm].get("swaras") or [], hlabels)}</div></a>'
                 for nm in members]
@@ -1042,6 +1072,27 @@ __SECTIONS__
 """
 
 
+def lastmod(rel: str, digest: str, dates: dict, today: str, first: str | None = None) -> str:
+    """The day a page last changed: kept while its hash is the same, today when it changes, and `first`
+    (its last commit) for a page seen for the first time. Updates `dates` in place."""
+    seen = dates.get(rel)
+    if seen and seen["sha256"] == digest:
+        return seen["date"]
+    day = (first or today) if seen is None else today
+    dates[rel] = {"sha256": digest, "date": day}
+    return day
+
+
+def committed(path: Path) -> str:
+    """The day of the last commit that touched the file, or '' when the file differs from that commit
+    (it is changing now) or git has none."""
+    git = ["git", "-C", str(ROOT)]
+    if subprocess.run([*git, "diff", "--quiet", "HEAD", "--", str(path)]).returncode:
+        return ""
+    return subprocess.run([*git, "log", "-1", "--format=%cs", "--", str(path)],
+                          capture_output=True, text=True).stdout.strip()
+
+
 def main() -> None:
     guide = json.loads(GUIDE.read_text())
     fixes = json.loads(CORRECTIONS.read_text())
@@ -1075,32 +1126,52 @@ def main() -> None:
     href = corrected(json.loads((ROOT / htrad["ref"]).read_text()), fixes["hindustani"])
     hnames = [k for k in hguide if not k.startswith("_")]
 
+    # links between relatives: confused-with raagas and the parent melakarta, where they have a page
+    pages = {page_key(nm): slug(nm) for nm in guide}
+    hpages = {page_key(nm): slug(nm, htrad["suffix"]) for nm in hnames}
+    mela_pages = {}
+    for nm in guide:
+        m = mela(ref.get(nm, {}).get("parent_mela", ""))
+        if m and m[2]:
+            mela_pages[m[0]] = slug(nm)
+
     cards, records = [], []
     n = 0
     for nm, g in guide.items():
         cards.append(card(nm, resolved[nm], ref.get(nm, {})))
         records.append(reference_record(nm, resolved[nm], ref.get(nm, {})))
-        page = build_page(nm, resolved[nm], ref.get(nm, {}), cousins_of[nm])
+        page = build_page(nm, resolved[nm], ref.get(nm, {}), cousins_of[nm],
+                          pages=pages, mela_pages=mela_pages)
         (OUT / f"{slug(nm)}.html").write_text(page)
         n += 1
     hn = 0
     for nm in hnames:
         cards.append(card(nm, hguide[nm].get("swaras") or [], href.get(nm, {}), htrad))
         records.append(reference_record(nm, hguide[nm].get("swaras") or [], href.get(nm, {}), htrad))
-        page = build_page(nm, hguide[nm].get("swaras") or [], href.get(nm, {}), [], trad=htrad)
+        page = build_page(nm, hguide[nm].get("swaras") or [], href.get(nm, {}), [], trad=htrad, pages=hpages)
         (OUT / f"{slug(nm, htrad['suffix'])}.html").write_text(page)
         hn += 1
     (OUT / "index.html").write_text(build_index(guide, ref, hguide, href))
 
-    # sitemap.xml — landing, ear-trainer, raaga index, every raaga (clean URLs, as Pages serves them)
+    # sitemap.xml — landing, ear-trainer, raaga index, every raaga (clean URLs, as Pages serves them),
+    # each with the day its page last changed, so Google knows which pages to read again
     base = "https://twelveswaras.com"
-    urls = [f"{base}/", f"{base}/about/", f"{base}/contribute/", f"{base}/listen/", f"{base}/raaga/"]
-    urls += [f"{base}/raaga/{slug(nm)}" for nm in guide]
-    urls += [f"{base}/raaga/{slug(nm, htrad['suffix'])}" for nm in hnames]
+    files = {"/": "index.html", "/about/": "about/index.html", "/contribute/": "contribute/index.html",
+             "/listen/": "listen/index.html", "/raaga/": "raaga/index.html"}
+    files |= {f"/raaga/{slug(nm)}": f"raaga/{slug(nm)}.html" for nm in guide}
+    files |= {f"/raaga/{slug(nm, htrad['suffix'])}": f"raaga/{slug(nm, htrad['suffix'])}.html" for nm in hnames}
+    dates = json.loads(DATES.read_text()) if DATES.exists() else {}
+    today = datetime.date.today().isoformat()
+    rows = []
+    for url, rel in files.items():
+        path = ROOT / "site" / rel
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        day = lastmod(rel, digest, dates, today, first=None if rel in dates else committed(path) or today)
+        rows.append(f"  <url><loc>{base}{url}</loc><lastmod>{day}</lastmod></url>\n")
+    DATES.write_text(json.dumps(dict(sorted(dates.items())), indent=1) + "\n")
     sitemap = ('<?xml version="1.0" encoding="UTF-8"?>\n'
                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-               + "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls)
-               + "</urlset>\n")
+               + "".join(rows) + "</urlset>\n")
     (ROOT / "site" / "sitemap.xml").write_text(sitemap)
 
     reference = {
