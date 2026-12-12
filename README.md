@@ -74,7 +74,9 @@ lookup.
   name for the first minute, because answers before then are right only about half the time.
 - **Raaga Explorer** ([`/raaga/`](https://twelveswaras.com/raaga/)): a page per raaga, the 40
   Carnatic raagas grouped by parent melakarta and the 30 Hindustani raagas by thaat, so allied
-  raagas sit side by side. Each page has a playable swara wheel, the scale, and how to hear it.
+  raagas sit side by side. Each page has a playable swara wheel, the scale, how to hear it, and
+  well-known songs where the reference has them. Carnatic pages link their parent melakarta, and
+  pages link the raagas they are confused with where those have pages.
 - **Train your ear** ([`/listen/`](https://twelveswaras.com/listen/)): an ear-training game for
   Carnatic raagas that runs in the browser: hear a scale, guess the raaga.
 - **Contribute to the commons** ([`/contribute/`](https://twelveswaras.com/contribute/)): donate a
