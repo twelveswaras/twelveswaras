@@ -374,3 +374,20 @@ top-1 and 2/10 top-3 with the live model. Six are under 40 s and four under 20 s
 answer is the one long clip (4 min 51 s). Three Carnatic clips were answered with Hindustani raagas.
 The contribute page now asks for a minute or more (2026-11-12). Every trial is scored on these too,
 reported beside the 80 clips; ten clips are too few to gate on.
+
+### Contributions in training (2026-12-12, not adopted)
+
+Seven contributions of a minute or more (50 windows, about 15 minutes; Kanada and Ragesri, at exactly
+60 s, gave no usable window) were added to the live recipe: clean, once, never degraded, never in the
+held-out set, and to the swara chains too (`python -m tools.train_dual commons`). The pass mark was
+set before training: no worse than live on the 80 real-world clips.
+
+| model | held-out top-1 | real-world top-1 | real-world top-3 |
+|---|---|---|---|
+| live (re-scored as the control) | 0.908 | 0.713 (57/80) | 0.800 |
+| + contributions | 0.908 | 0.688 (55/80) | 0.800 |
+
+Not adopted: two fewer right answers, within noise but below the mark. Fifty windows are under half a
+percent of the training set, so no lift was expected yet; the step stays in the recipe so the next
+retrain takes every contribution pulled by then. The ten contributions used as a second test set
+(above) are training data from now on; keep later contributions back to test on.

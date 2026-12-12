@@ -26,6 +26,7 @@ import pickle
 import shutil
 import sys
 import time
+from pathlib import Path
 
 import numpy as np
 
@@ -33,7 +34,8 @@ from raaga_id import data, features
 from raaga_id.config import MODELS_DIR, TDMS_MAX_WINDOWS
 from raaga_id.swara import SwaraChains, fuse
 from raaga_id.tradition import tag
-from tools.train_dual import CACHE, CARNATIC, HINDUSTANI, FULL_MODEL, iter_hindustani_clips, load_split
+from tools.train_dual import (CACHE, CARNATIC, COMMONS_CACHE, COMMONS_PHRASES, FULL_MODEL, HINDUSTANI,
+                              commons_index, iter_hindustani_clips, load_split)
 
 PHRASES = CACHE.with_name("swara_phrases_cache.pkl")
 MODEL = MODELS_DIR / "raaga_xgb.swara.json"
@@ -70,14 +72,26 @@ def phrases() -> None:
     print(f"{len(phs)} windows match the cache; phrases -> {PHRASES} ({time.time() - t0:.0f}s)", flush=True)
 
 
-def fit() -> None:
+def commons_phrases(classes):
+    """(phrases, class index) of the contribution windows that are one of `classes`, or empty lists
+    when there are none (tools.train_dual commons writes them)."""
+    if not (COMMONS_CACHE.exists() and COMMONS_PHRASES.exists()):
+        return [], []
+    keep, yi = commons_index(np.load(COMMONS_CACHE, allow_pickle=True), classes)
+    with open(COMMONS_PHRASES, "rb") as f:
+        ph = pickle.load(f)
+    return [[np.array(p) for p in w] for w, k in zip(ph, keep) if k], yi.tolist()
+
+
+def fit(dual: Path = FULL_MODEL, out: Path = MODEL) -> None:
     from raaga_id import calibrate as C
     from raaga_id.model import RaagaXGB
 
     X, _, groups, _, classes, yi, tr, te = load_split()
     with open(PHRASES, "rb") as f:
         ph = [[np.array(p) for p in w] for w in pickle.load(f)]
-    shipped = RaagaXGB.load(FULL_MODEL)
+    shipped = RaagaXGB.load(dual)
+    cph, cy = commons_phrases(classes)       # contributions train the chains too, never the tuning
     assert shipped.classes == classes, "the shipped model's classes differ from the cached labels"
     n = len(classes)
 
@@ -88,7 +102,7 @@ def fit() -> None:
         raise SystemExit("the shipped model has seen these 'held-out' tracks: this scikit-learn splits "
                          "differently from the one it was trained with. Tuning here would be biased.")
 
-    chains75 = SwaraChains.fit([ph[i] for i in tr], yi[tr], n)
+    chains75 = SwaraChains.fit([ph[i] for i in tr] + cph, np.concatenate([yi[tr], cy]).astype(int), n)
     Sw = chains75.score_windows([ph[i] for i in te])
     tracks = list(dict.fromkeys(groups[te].tolist()))
     rows = {t: np.flatnonzero(groups[te] == t)[:FIRST_WINDOWS] for t in tracks}
@@ -107,20 +121,21 @@ def fit() -> None:
     T = C.fit_temperature(fuse(P, S, weight), y)
     print(f"chosen: weight {weight}, temperature {T:.3f}", flush=True)
 
-    shutil.copyfile(FULL_MODEL, MODEL)
-    MODEL.with_suffix(".classes.json").write_text(json.dumps(classes, ensure_ascii=False))
-    SwaraChains.fit(ph, yi, n, weight=weight).save(MODEL.with_suffix(".chain.npz"), classes)
-    C.save_temperature(MODEL, T, extra={"fit": {"method": "temperature-heldout", "n_tracks": len(tracks),
+    shutil.copyfile(dual, out)
+    out.with_suffix(".classes.json").write_text(json.dumps(classes, ensure_ascii=False))
+    SwaraChains.fit(ph + cph, np.concatenate([yi, cy]).astype(int), n, weight=weight).save(
+        out.with_suffix(".chain.npz"), classes)
+    C.save_temperature(out, T, extra={"fit": {"method": "temperature-heldout", "n_tracks": len(tracks),
                                                 "chain_weight": weight,
                                                 "note": "dual model + swara chains, fused; first 150 s"}})
-    print(f"model -> {MODEL} (+ .classes.json, .chain.npz, .calib.json)", flush=True)
+    print(f"model -> {out} (+ .classes.json, .chain.npz, .calib.json)", flush=True)
 
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "phrases":
         phrases()
-    elif cmd == "fit":
-        fit()
+    elif cmd == "fit":                 # fit [dual model] [output model]
+        fit(*(Path(a) for a in sys.argv[2:4]))
     else:
         raise SystemExit("usage: python -m tools.train_swara [phrases|fit]")

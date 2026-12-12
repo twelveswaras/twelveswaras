@@ -29,7 +29,7 @@ def _run(tmp_path, monkeypatch, seconds):
     sr = pitch_extract.TONIC_SR
     monkeypatch.setattr(features, "load_audio", lambda p, sr=sr, duration=None: np.zeros(int(seconds * sr), np.float32))
     monkeypatch.setattr(pitch_extract, "audio_to_features",
-                        lambda y, sr: calls.append(1) or ([np.zeros(3)], 140.0, seconds, None, []))
+                        lambda y, sr, **kw: calls.append(1) or ([np.zeros(3)], 140.0, seconds, None, []))
     return list(data.iter_commons_clips(_manifest(tmp_path))), calls
 
 

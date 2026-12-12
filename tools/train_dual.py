@@ -5,6 +5,9 @@
     python -m tools.train_dual calib            # temperature on the held-out tracks
     python -m tools.train_swara phrases && python -m tools.train_swara fit   # then the swara chains
 
+    python -m tools.train_dual commons          # (inference env) pulled contributions -> COMMONS_CACHE;
+                                                # fitfull and train_swara fit then train on them too
+
 Carnatic tracks come through data.iter_pitch_clips (IAMRRD, 40-raaga vocabulary). Hindustani
 tracks are read straight from the IAMRRD feature files (Hindustani/features/<ragaId>/.../*.pitch
 + .tonic), which mirdata's index does not expose; same pitch format and tonic, so the features
@@ -128,6 +131,73 @@ def _support(y, trad):
         print(f"  {tradition}: {len(names)} classes")
 
 
+COMMONS_CACHE = CACHE.with_name("commons_cache.npz")   # contributions' windows (tools.train_dual commons)
+COMMONS_PHRASES = CACHE.with_name("commons_phrases.pkl")
+
+
+def commons() -> None:
+    """Windows and swara phrases for every pulled contribution (pipeline.pull_commons --apply), via
+    the same audio path a live upload takes. Needs the inference env (essentia)."""
+    import pickle
+
+    X, y, groups, trad, phs = [], [], [], [], []
+    for clip in data.iter_commons_clips():
+        X += clip.windows
+        y += [clip.raaga] * len(clip.windows)
+        groups += [clip.track_id] * len(clip.windows)
+        trad += [clip.tradition] * len(clip.windows)
+        phs += [[p.tolist() for p in w] for w in clip.phrases]
+        print(f"  {clip.track_id} {clip.raaga}: {len(clip.windows)} windows", flush=True)
+    if not X:
+        raise SystemExit("no usable contributions (run pipeline.pull_commons --apply first)")
+    np.savez_compressed(COMMONS_CACHE, X=np.vstack(X).astype("float32"), y=np.array(y),
+                        groups=np.array(groups), trad=np.array(trad))
+    with open(COMMONS_PHRASES, "wb") as f:
+        pickle.dump(phs, f)
+    print(f"{len(set(groups))} contributions, {len(X)} windows -> {COMMONS_CACHE}", flush=True)
+
+
+def commons_index(cache, classes):
+    """(rows kept, their class index): the contribution windows whose raaga is one of `classes`,
+    labelled in their own tradition (so a Carnatic Todi never trains the Hindustani one)."""
+    cidx = {c: i for i, c in enumerate(classes)}
+    labels = [tag(r, t) for r, t in zip(cache["y"].tolist(), cache["trad"].tolist())]
+    keep = np.array([lab in cidx for lab in labels], dtype=bool)
+    skipped = sorted({lab for lab, k in zip(labels, keep) if not k})
+    if skipped:
+        print(f"  contributions skipped (not a class): {skipped}", flush=True)
+    return keep, np.array([cidx[lab] for lab, k in zip(labels, keep) if k], dtype=int)
+
+
+def commons_rows(cache, classes):
+    """(X, class index, groups) for the contributions that are one of `classes`; see commons_index."""
+    keep, yi = commons_index(cache, classes)
+    return cache["X"][keep], yi, cache["groups"][keep]
+
+
+def load_commons(classes):
+    """commons_rows from COMMONS_CACHE, or None when there is no cache."""
+    if not COMMONS_CACHE.exists():
+        return None
+    X, yi, groups = commons_rows(np.load(COMMONS_CACHE, allow_pickle=True), classes)
+    print(f"contributions: {len(set(groups.tolist()))} clips, {len(yi)} windows join training", flush=True)
+    return X, yi
+
+
+def training_set(X, yi, tr_i, commons=None, augment=True, degrade_fn=None):
+    """The rows the model trains on: the train split, one degraded copy of it when augmenting, and
+    the contributions once and clean (degrading real recordings regressed the wild set). The
+    held-out rows are never in it, and neither are contributions in the held-out evaluation."""
+    parts_X, parts_y = [X[tr_i]], [yi[tr_i]]
+    if augment:
+        parts_X.append((degrade_fn or degrade)(X[tr_i]))
+        parts_y.append(yi[tr_i])
+    if commons is not None and len(commons[1]):
+        parts_X.append(commons[0])
+        parts_y.append(commons[1])
+    return np.vstack(parts_X), np.concatenate(parts_y)
+
+
 FULL_MODEL = MODELS_DIR / "raaga_xgb.dual.json"       # RaagaXGB-loadable (booster + .classes.json)
 FULL_RESULTS = Path(__file__).resolve().parent.parent / "supporting-docs" / "hindustani_dual_full_results.json"
 
@@ -181,7 +251,7 @@ def degrade(X, seed: int = 0):
     return out.astype(np.float32)
 
 
-def fitfull(total: int = 400, chunk: int = 50, augment: bool = True) -> None:
+def fitfull(total: int = 400, chunk: int = 50, augment: bool = True, out: Path = FULL_MODEL) -> None:
     """Train the full-dim (no PCA), full-data dual model with INCREMENTAL warm-start.
 
     A single full-dim, 70-class fit does not finish inside this environment's compute window, so
@@ -200,18 +270,15 @@ def fitfull(total: int = 400, chunk: int = 50, augment: bool = True) -> None:
     X, y, groups, trad, classes, yi, tr_i, te_i = load_split()
     params = {"objective": "multi:softprob", "num_class": len(classes),
               "max_depth": 6, "eta": 0.1, "tree_method": "hist", "max_bin": 128, "nthread": 0}
-    if augment:
-        Xtr = np.vstack([X[tr_i], degrade(X[tr_i])])
-        dtrain = xgb.QuantileDMatrix(Xtr, label=np.concatenate([yi[tr_i], yi[tr_i]]), max_bin=128)
-        del Xtr
-        print(f"augment: {len(tr_i)} clean + {len(tr_i)} degraded train windows", flush=True)
-    else:
-        dtrain = xgb.DMatrix(X[tr_i], label=yi[tr_i])
+    Xtr, ytr = training_set(X, yi, tr_i, load_commons(classes), augment=augment)
+    dtrain = xgb.QuantileDMatrix(Xtr, label=ytr, max_bin=128)
+    print(f"train rows: {len(tr_i)} clean{' + degraded copy' if augment else ''}, {len(ytr)} in all", flush=True)
+    del Xtr
 
     booster, done = None, 0
-    if FULL_MODEL.exists():
+    if out.exists():
         booster = xgb.Booster()
-        booster.load_model(str(FULL_MODEL))
+        booster.load_model(str(out))
         done = booster.num_boosted_rounds()
         print(f"resuming from {done}/{total} rounds", flush=True)
     print(f"train {len(tr_i)} windows x {X.shape[1]}d, {len(classes)} classes, "
@@ -221,8 +288,8 @@ def fitfull(total: int = 400, chunk: int = 50, augment: bool = True) -> None:
         t0 = time.time()
         step = min(chunk, total - done)
         booster = xgb.train(params, dtrain, num_boost_round=step, xgb_model=booster)
-        booster.save_model(str(FULL_MODEL))
-        FULL_MODEL.with_suffix(".classes.json").write_text(json.dumps(classes, ensure_ascii=False))
+        booster.save_model(str(out))
+        out.with_suffix(".classes.json").write_text(json.dumps(classes, ensure_ascii=False))
         done = booster.num_boosted_rounds()
         print(f"  rounds {done}/{total} saved ({time.time()-t0:.0f}s for {step})", flush=True)
 
@@ -248,7 +315,7 @@ def fitfull(total: int = 400, chunk: int = 50, augment: bool = True) -> None:
     print("\n===== FULL-DIM DUAL MODEL (held-out 25%) =====")
     print(f"rounds {done} | overall {ov:.3f} (n={nov}) | Carnatic {ca:.3f} (n={nca}) | "
           f"Hindustani {hi:.3f} (n={nhi}) | cross-tradition leak {leak}/{nov}={leak/nov:.3f}")
-    print(f"model -> {FULL_MODEL}  (RaagaXGB-loadable; shipped model untouched)")
+    print(f"model -> {out}  (RaagaXGB-loadable; shipped model untouched)")
     print(f"results -> {FULL_RESULTS}", flush=True)
 
 
@@ -305,9 +372,11 @@ if __name__ == "__main__":
         extract()
     elif cmd == "calib":
         calib()
+    elif cmd == "commons":
+        commons()
     elif cmd == "fitfull":
         total = int(sys.argv[2]) if len(sys.argv) > 2 else 400
         chunk = int(sys.argv[3]) if len(sys.argv) > 3 else 50
-        fitfull(total, chunk)
+        fitfull(total, chunk, out=Path(sys.argv[4]) if len(sys.argv) > 4 else FULL_MODEL)
     else:
-        raise SystemExit("usage: python -m tools.train_dual [extract|calib|fitfull [total] [chunk]]")
+        raise SystemExit("usage: python -m tools.train_dual [extract|commons|calib|fitfull [total] [chunk] [out]]")
