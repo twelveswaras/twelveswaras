@@ -20,8 +20,9 @@ cd cloudflare/recognizer
 npm install
 ```
 
-The first cutover deliberately ships the **same Carnatic model**, so the only thing that changes is
-where it runs. That de-risks the Container path before adding Hindustani.
+`swara` is the live model: 70 raagas (40 Carnatic, 30 Hindustani) with the swara chains. The first
+cutover shipped the Carnatic-only model, to change only where it ran; the dual model followed once
+the site had a page for every Hindustani raaga.
 
 ## Step 2: deploy the container worker
 
@@ -38,7 +39,7 @@ Wrangler builds `./Dockerfile` (context = `./app`), pushes the image, and create
 ## Step 3: verify the container serves recognition
 
 ```
-curl -s https://twelveswaras-recognizer.<subdomain>.workers.dev/health      # {"status":"ok","raagas":40,...}
+curl -s https://twelveswaras-recognizer.<subdomain>.workers.dev/health      # {"status":"ok","raagas":70,"traditions":{"carnatic":40,"hindustani":30}}
 ```
 
 First call cold-starts the container (a few seconds, vs HF's ~30s); subsequent calls are warm.
@@ -61,20 +62,18 @@ Now `twelveswaras.com/api/identify` is served by the Container. **Rollback** = p
 at a previously-deployed container version and redeploy the worker. NB the old Hugging Face Space
 that used to be the rollback target is gone, so it is no longer a fallback.
 
-## Later: the Hindustani launch (dual model)
+## Ship a new model
 
-Do NOT ship the dual model until the site frontend guards a Hindustani result (a
-`raaga/<slug>.html` learn link that does not exist yet would 404). Once that frontend change is
-live:
+Rebuild the bundle with the model and redeploy the container; the gateway needs no change (same URL):
 
 ```
 cd cloudflare/recognizer
-./assemble.sh swara     # 70-class dual model + swara chains (tools/train_swara)
+./assemble.sh swara     # or dual / carnatic to roll back
 npx --yes wrangler@4 deploy
 ```
 
-No gateway change needed - same URL, new model. `/health` will then report
-`{"raagas":70,"traditions":{"carnatic":40,"hindustani":30}}`.
+Every result the recognizer can name must have a raaga page (`site/raaga/`), or the site's
+"How to hear it" link would 404. A model that adds a raaga needs its page first.
 
 ## Notes
 

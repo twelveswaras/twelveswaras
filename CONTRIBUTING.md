@@ -36,14 +36,16 @@ See [`GOVERNANCE.md`](GOVERNANCE.md) for how contributions are verified and prom
 
 ## Reviewing the raaga reference (Carnatic musicians and teachers)
 
-The [Raaga Explorer](https://twelveswaras.com) ships a browsable reference for the raaga
+The [Raaga Explorer](https://twelveswaras.com/raaga/) ships a browsable reference for the raaga
 set: a beginner "tell", how-to-hear notes, a playable swara wheel, and allied /
 graha-bhedam links. These reference facts are **checked against published sources; not yet reviewed by a musician**.
 
 If you are a Carnatic musician, teacher, or serious student, reviewing this reference is a
-genuinely valuable contribution. The underlying data lives in the tracked JSON files at
-the repo root (`raagas.json`, `raaga_guide.json`, `raaga_profiles.json`). You can open an
-issue with corrections, or a pull request editing the JSON directly. Please cite your
+genuinely valuable contribution, for Hindustani raagas as much as Carnatic. The pages are built
+from the draft reference (`supporting-docs/raaga_reference_draft.json` and `raaga_reference_hindustani.json`),
+with the sourced fixes in `raaga_corrections.json` applied over it; note sets come from
+`raaga_guide.json`. You can open an issue with corrections, or a pull request adding an entry to
+`raaga_corrections.json` (what it said, what it should say, why, and the sources). Please cite your
 reasoning (a standard text, a sampradaya, a recording) where a claim is contested.
 
 ## Code contributions
