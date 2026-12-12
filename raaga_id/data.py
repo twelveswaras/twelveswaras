@@ -8,7 +8,8 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-from .config import BENCHMARK_DIR, DATA_DIR, MIN_CONTRIB_SECONDS, canonical_raaga, fold_raaga, load_raagas
+from .config import (BENCHMARK_DIR, DATA_DIR, MIN_CONTRIB_SECONDS, TDMS_MAX_WINDOWS, TDMS_WINDOW_S,
+                     canonical_raaga, fold_raaga, load_raagas)
 
 FROZEN_TEST_PATH = BENCHMARK_DIR / "test_track_ids.json"
 
@@ -38,6 +39,7 @@ class CommonsClip:
     raaga: str
     windows: "object"          # list of model feature windows (windowed TDMS, D28)
     tradition: str = "carnatic"
+    phrases: "object" = ()     # swara phrases per window, for the swara chains
 
 
 def iter_commons_clips(manifest_path: Path = COMMONS_MANIFEST):
@@ -69,7 +71,9 @@ def iter_commons_clips(manifest_path: Path = COMMONS_MANIFEST):
         y = features.load_audio(str(audio_path), sr=TONIC_SR)
         if y.size < MIN_CONTRIB_SECONDS * TONIC_SR:          # too short to train (config)
             continue
-        windows, _tonic, _secs, _pcd, _phrases = pitch_extract.audio_to_features(y, TONIC_SR)
+        # the whole clip up to the training cap, as a training track is read (a live listen stops at 150 s)
+        windows, _tonic, _secs, _pcd, phrases = pitch_extract.audio_to_features(
+            y, TONIC_SR, max_seconds=TDMS_MAX_WINDOWS * TDMS_WINDOW_S, max_windows=TDMS_MAX_WINDOWS)
         if not windows:
             continue
         yield CommonsClip(
@@ -77,6 +81,7 @@ def iter_commons_clips(manifest_path: Path = COMMONS_MANIFEST):
             raaga=entry["raaga"],
             windows=windows,
             tradition=entry.get("tradition", "carnatic"),
+            phrases=phrases,
         )
 
 
