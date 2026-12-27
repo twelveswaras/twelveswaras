@@ -210,6 +210,9 @@
   }
 
   function fmt(s){ s=Math.max(0,Math.floor(s)); return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); }
+  // The microphone, raw: call processing (echo cancelling, noise removal, auto volume) treats a held
+  // drone and long notes as noise. On an iPhone it cut out about 7% of the music; raw, nothing (27 Dec 2026).
+  var MIC={audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}};
   function pickMime(){ var c=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'];
     return c.find(function(t){return MediaRecorder.isTypeSupported(t);})||''; }
 
@@ -243,7 +246,7 @@
 
   // ---- record ----
   async function startRec(){
-    try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); }
+    try{ stream=await navigator.mediaDevices.getUserMedia(MIC); }
     catch(e){ return renderIdleWithError('Microphone access is needed to record. You can upload a file instead.'); }
     var mime=pickMime(); clipMime=mime||'audio/webm';
     try{ rec=new MediaRecorder(stream, mime?{mimeType:mime}:undefined); }

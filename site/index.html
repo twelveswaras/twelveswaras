@@ -505,6 +505,9 @@
     // picker so a listener can donate a Hindustani clip. Tradition travels with the donation.
     var HINDUSTANI_RAAGAS=["Ahira bhairav","Alahaiyā bilāval","Bairāgi","Basant","Bhairav","Bhūp","Bihāg","Bilāsakhānī tōḍī","Bāgēśrī","Darbāri","Dēś","Gauḍ malhār","Hamsadhvāni","Jōg","Kēdār","Khamāj","Lalit","Madhukauns","Madhuvanti","Miyān malhār","Mālkauns","Mārvā","Mārūbihāg","Puriyā dhanaśrī","Rāgēśrī","Tōḍī","Yaman kalyāṇ","Ābhōgī","Śrī","Śuddh sāraṅg"];
 
+    // The microphone, raw: call processing (echo cancelling, noise removal, auto volume) treats a held
+    // drone and long notes as noise. On an iPhone it cut out about 7% of the music; raw, nothing (27 Dec 2026).
+    var MIC={audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}};
     function pickMime(){ var c=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'];
       return c.find(function(t){return window.MediaRecorder && MediaRecorder.isTypeSupported(t);})||''; }
     function setC(h){ controls.innerHTML=h; }
@@ -548,7 +551,7 @@
       if(offline()) return fail(NO_NET);
       netFails=0;
       try{ if(!window.MediaRecorder) throw new TypeError('no MediaRecorder');
-        stream=await navigator.mediaDevices.getUserMedia({audio:true}); }
+        stream=await navigator.mediaDevices.getUserMedia(MIC); }
       catch(e){ var cause=micCause(e); ev('mic_denied','live'); ev('mic_'+cause,'live');
         return fail(MIC_MSG[cause], true); }
       var mime=pickMime(); curMime=mime; curFile=null; rec=new MediaRecorder(stream, mime?{mimeType:mime}:undefined); chunks=[];
