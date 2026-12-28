@@ -13,7 +13,8 @@ branding: the front end renders everything.
         "swara_activation": [12 floats]   # tonic-normalized pitch-class mass, folded to the 12
                                           # swara positions (Sa first) — drives the wheel glow
       }
-    GET /health  ->  {"status": "ok", "raagas": 70, "traditions": {"carnatic": 40, "hindustani": 30}}
+    GET /health  ->  {"status": "ok", "raagas": 70, "traditions": {"carnatic": 40, "hindustani": 30},
+                      "sa_picker": "sa_pick-2026-12-28"}     (null: Sa is Essentia's alone)
     GET /warm    ->  {"warm": bool}   starts the cold-start priming once, answers at once
 
 Runs the EXACT production pipeline (essentia predominant pitch + essentia tonic -> windowed TDMS
@@ -141,7 +142,8 @@ def fold_swaras(pcd) -> list[float]:
 @app.get("/health")
 def health():
     classes = model().classes
-    return {"status": "ok", "raagas": len(classes), "traditions": tradition_counts(classes)}
+    return {"status": "ok", "raagas": len(classes), "traditions": tradition_counts(classes),
+            "sa_picker": pitch_extract.sa_picker_version()}
 
 
 @app.post("/identify")
