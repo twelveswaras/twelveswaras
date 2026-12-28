@@ -26,6 +26,17 @@ Fully automatic; the only input is audio.
    how much audio it hears, not by its settings (0.68 at 30 s, 0.81 at 150 s, 0.86 at 300 s), so
    the tonic now hears up to 300 s while the melody analysis stays at 150 s. In training we use
    each corpus's tonic annotation; at inference we estimate it.
+   **Learned Sa picker** (`raaga_id/sa_pick.py`, 2026-12): Essentia's last step is a fixed decision
+   tree over the five tallest peaks of its pitch histogram, tuned on clean concerts, and on
+   phone-like audio it chooses Pa, Ma or Ga as often as one time in four. The picker rebuilds the same
+   drone histogram (Essentia's pitch salience peaks over every frame), reads it at each semitone from
+   an octave below to two octaves above each of four candidates (Essentia's answer T, and T+5, T+7,
+   T+8 semitones), adds the melody's pitch-class histogram folded on each, and a logistic regression
+   picks one. It is trained on clean and phone-like copies of the IAMRRD training tracks
+   (`tools/train_sa_pick`). Grouped cross-validation: the right Sa 0.91 of the time on phone-like
+   60 s audio, against 0.77 for Essentia alone (0.90 with whole singers held out). An earlier
+   scorer that used the melody alone could not beat Essentia (0.76); the drone is the cue that
+   carries it. Results are in `benchmark/leaderboard.md`.
    **Tonic-normalization, hearing every note *relative to Sa*, is the central unlock.** The
    reference Harvard thesis skipped it (used absolute pitch-class chroma); adding it roughly
    doubled our accuracy.

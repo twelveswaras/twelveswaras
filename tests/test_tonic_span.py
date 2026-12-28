@@ -32,6 +32,7 @@ def _spans(monkeypatch, seconds, sr=pe.TONIC_SR):
         return np.zeros(y.size // pe.MELODIA_HOP, dtype=np.float32), None
 
     monkeypatch.setattr(pe, "_extractors", lambda: (melodia, Tonic()))
+    monkeypatch.setattr(pe, "_sa_picker", lambda: None)      # spans only; the Sa picker has its own tests
     out = pe.audio_to_features(np.zeros(int(seconds * sr), dtype=np.float32), sr)
     return seen, out
 

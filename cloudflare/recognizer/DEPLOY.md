@@ -20,7 +20,9 @@ cd cloudflare/recognizer
 npm install
 ```
 
-`swara` is the live model: 70 raagas (40 Carnatic, 30 Hindustani) with the swara chains. The first
+`swara` is the live model: 70 raagas (40 Carnatic, 30 Hindustani) with the swara chains, plus the learned Sa
+picker (`models/sa_pick.json`, from `python -m tools.train_sa_pick fit`; the build stops if it is missing).
+`/health` names the picker in `sa_picker`; `null` there means Sa is Essentia's alone. The first
 cutover shipped the Carnatic-only model, to change only where it ran; the dual model followed once
 the site had a page for every Hindustani raaga.
 
@@ -39,7 +41,7 @@ Wrangler builds `./Dockerfile` (context = `./app`), pushes the image, and create
 ## Step 3: verify the container serves recognition
 
 ```
-curl -s https://twelveswaras-recognizer.<subdomain>.workers.dev/health      # {"status":"ok","raagas":70,"traditions":{"carnatic":40,"hindustani":30}}
+curl -s https://twelveswaras-recognizer.<subdomain>.workers.dev/health      # {"status":"ok","raagas":70,"traditions":{"carnatic":40,"hindustani":30},"sa_picker":"sa_pick-..."}
 ```
 
 First call cold-starts the container (a few seconds, vs HF's ~30s); subsequent calls are warm.

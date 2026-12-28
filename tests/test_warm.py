@@ -131,3 +131,16 @@ def test_dockerfile_bakes_a_portable_numba_cache():
     prime_at = df.index("api._prime()")
     assert copy_at < prime_at, "the build-time warm-up must run after the app is copied in"
     assert df.index("MODEL_PATH=") < prime_at, "MODEL_PATH must be set before the warm-up loads it"
+
+
+def test_health_says_which_sa_picker_is_serving(api, monkeypatch):
+    """After a deploy, /health shows whether the learned Sa picker shipped (None: Essentia's Sa alone)."""
+    from fastapi.testclient import TestClient
+
+    class Model:
+        classes = ["Tōḍi (Carnatic)", "Yaman (Hindustani)"]
+
+    monkeypatch.setattr(api, "model", lambda: Model())
+    for version in ("sa_pick-2026-12-28", None):
+        monkeypatch.setattr(api.pitch_extract, "sa_picker_version", lambda v=version: v)
+        assert TestClient(api.app).get("/health").json()["sa_picker"] == version

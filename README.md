@@ -168,8 +168,10 @@ detail and citations.
 1. **Predominant-melody pitch** from the audio (Essentia `PredominantPitchMelodia`).
 2. **Tonic (Sa)** from the tanpura drone (Essentia `TonicIndianArtMusic`, the Salamon, Gulati and
    Serra multipitch method), from up to 300 s of audio: Sa accuracy keeps rising with listening
-   time. Tonic-normalization, hearing everything relative to Sa, is the key step the Harvard
-   reference thesis skipped.
+   time. When Essentia is wrong it has usually taken Pa, Ma or Ga for Sa, so a small learned
+   **Sa picker** (`raaga_id/sa_pick.py`) then reads the drone and the melody around Essentia's
+   answer and those three other notes, and keeps the likeliest. Tonic-normalization, hearing
+   everything relative to Sa, is the key step the Harvard reference thesis skipped.
 3. **Feature:** a tonic-normalized, windowed **Time-Delayed Melody Surface (TDMS)**, a 2-D histogram
    of `(pitch(t), pitch(t+delay))` that captures **gamaka** (the movement between notes), not just
    which notes occur.

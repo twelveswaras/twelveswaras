@@ -18,9 +18,12 @@ broken under numpy 2.x. essentia is imported lazily so this module still imports
 """
 from __future__ import annotations
 
+import logging
+import os
+
 import numpy as np
 
-from . import features
+from . import features, sa_pick
 from .config import INFER_MAX_WINDOWS, INFER_SECONDS, MIN_CLIP_SECONDS, PCD_BINS, TDMS_HOP_S, TONIC_SECONDS
 
 TONIC_SR = 44100          # essentia's native rate for pitch + tonic
@@ -31,6 +34,8 @@ MELODIA_HOP = 128
 
 _MELODIA = None
 _TONIC = None
+_PICKER: list = []          # [the learned Sa picker or None], loaded once
+log = logging.getLogger(__name__)
 
 
 # Sa search range. 100 Hz is deliberately NOT raised: a higher floor scores better on the degraded
@@ -84,9 +89,24 @@ def _extractors():
     return _MELODIA, _TONIC
 
 
+def _sa_picker():
+    """The learned Sa picker (raaga_id.sa_pick), or None when models/sa_pick.json is absent. SA_PICK_PATH overrides
+    the path. Loaded once."""
+    if not _PICKER:
+        _PICKER.append(sa_pick.load_default(os.environ.get("SA_PICK_PATH", sa_pick.DEFAULT_PATH)))
+    return _PICKER[0]
+
+
+def sa_picker_version():
+    """Which Sa picker is serving (for /health), or None when Sa is Essentia's alone."""
+    p = _sa_picker()
+    return p.version if p is not None else None
+
+
 def warmup() -> None:
     """Pre-load the extractors so the first identify isn't slow (call at demo startup)."""
     _extractors()
+    _sa_picker()
 
 
 def audio_to_features(audio, sr, max_seconds: float = INFER_SECONDS, max_windows: int = INFER_MAX_WINDOWS):
@@ -136,12 +156,24 @@ def audio_to_features(audio, sr, max_seconds: float = INFER_SECONDS, max_windows
         return [], None, analysed_seconds, None, []
 
     f0, _ = melodia(y)
+    # Essentia's Sa is right most of the time; when it is not, it has usually taken Pa, Ma or Ga for Sa. The
+    # learned picker reads the drone (the same audio the tonic heard) and the melody around each of those four
+    # candidates and keeps the most likely (raaga_id.sa_pick).
+    # The drone is read from the tonic's audio, up to the longest span the picker was trained on. If the step
+    # fails, Essentia's Sa stands, as it did before the picker existed.
+    picker = _sa_picker()
+    if picker is not None:
+        try:
+            peaks = sa_pick.salience_peaks(full[: int(sa_pick.MAX_SECONDS * TONIC_SR)])
+            tonic, _ = picker.pick(tonic, f0, sa_pick.histograms(*peaks))
+        except Exception:  # noqa: BLE001
+            log.warning("Sa picker failed; keeping Essentia's Sa", exc_info=True)
     times = np.arange(len(f0)) * MELODIA_HOP / TONIC_SR
     # Overlap windows at inference (hop < window) so a short clip still yields several to average.
     windows, phrases = features.model_windows(times, f0, tonic, max_windows=max_windows,
                                               hop_s=TDMS_HOP_S / 2, phrases=True)
     display_pcd = features.pitch_class_histogram(f0, tonic, n_bins=PCD_BINS)
-    return windows, tonic, analysed_seconds, display_pcd, phrases
+    return windows, sa_pick.in_range(tonic), analysed_seconds, display_pcd, phrases
 
 
 def priming_clip(seconds: float = 36.0, sa_hz: float = 146.8, seed: int = 0) -> np.ndarray:

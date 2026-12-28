@@ -391,3 +391,41 @@ Not adopted: two fewer right answers, within noise but below the mark. Fifty win
 percent of the training set, so no lift was expected yet; the step stays in the recipe so the next
 retrain takes every contribution pulled by then. The ten contributions used as a second test set
 (above) are training data from now on; keep later contributions back to test on.
+
+### Learned Sa picker (2026-12-28, adopted)
+
+When Essentia's Sa is wrong it has almost always taken Pa, Ma or Ga for Sa, so the right Sa is one of four
+candidates: its answer T, or T+5, T+7, T+8 semitones. A logistic regression (`raaga_id/sa_pick.py`,
+`tools/train_sa_pick`) picks among them from the drone (Essentia's pitch salience peaks over every frame, read at
+each semitone around a candidate) and the melody folded on each. Trained on clean and phone-like copies (room echo,
+pink noise at 10 dB, a 200 to 6000 Hz band) of the IAMRRD training tracks only. The pass marks were written before
+the trial; the live model is unchanged.
+
+**Pick accuracy** (grouped cross-validation on the training tracks, cases where the right Sa is a candidate):
+
+| audio | Essentia alone | with the picker |
+|---|---|---|
+| phone-like, 30 s | 0.748 | 0.871 |
+| phone-like, 60 s | 0.775 | 0.910 |
+| phone-like, 150 s | 0.834 | 0.933 |
+| clean, 150 s | 0.885 | 0.954 |
+
+With whole singers held out instead of tracks, phone-like 60 s is 0.896, so it is not remembering voices.
+
+**Top-1 through the production pipeline** (`audio_to_features` + the live model), the 196 held-out tracks:
+
+| audio | without | with | fixed / broken |
+|---|---|---|---|
+| phone-like, 30 s | 72 | 83 | 12 / 1 |
+| phone-like, 60 s | 104 | 114 | 16 / 6 |
+| phone-like, 150 s | 131 | 152 | 23 / 2 |
+| clean, 30 s | 90 | 100 | 12 / 2 |
+| clean, 60 s | 126 | 135 | 13 / 4 |
+| clean, 150 s | 155 | 167 | 14 / 2 |
+| real-world 80 clips | 0.713 / 0.800 | 0.713 / 0.800 (top-1 / top-3) | no change |
+
+Report-only sets: the 31 contributions, top-1 6 to 7 and top-3 10 to 12; an iPhone recording of the replay test,
+8 to 12 of 30. The real-world clips do not move: their drones are clear, which is where Essentia is already right.
+The drone is read from at most the first 150 s (the longest span it was trained on); on a Mac that costs 0.2 s
+for 60 s of audio and 0.4 s for 150 s, and more on the 0.5 vCPU container. If the step fails, Essentia's Sa stands. An earlier scorer that read the melody alone could not beat
+Essentia (0.756 against 0.811, 2026-12-16): the drone is the cue that carries it.

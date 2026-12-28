@@ -36,6 +36,11 @@ if [ "$MODEL" = swara ]; then
   [ -f "$SRC/models/$STEM.chain.npz" ] || { echo "missing $STEM.chain.npz (python -m tools.train_swara fit)"; exit 1; }
   cp "$SRC/models/$STEM.chain.npz" "$APP/models/raaga_xgb.chain.npz"
   echo "bundled swara chains"
+  # The learned Sa picker (raaga_id.sa_pick). Without it the recogniser quietly falls back to Essentia's Sa,
+  # so for the current build a missing file stops the build instead.
+  [ -f "$SRC/models/sa_pick.json" ] || { echo "missing sa_pick.json (python -m tools.train_sa_pick fit)"; exit 1; }
+  cp "$SRC/models/sa_pick.json" "$APP/models/sa_pick.json"
+  echo "bundled Sa picker"
 fi
 find "$APP" -name '__pycache__' -type d -prune -exec rm -rf {} + 2>/dev/null || true
 
