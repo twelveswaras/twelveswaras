@@ -15,10 +15,13 @@ organisation, so the project and its commons stay independent of any one employe
   AGPL obligations, satisfied because we publish all source.
 - **Contributor commons**: CC-BY-4.0, in a repo kept **separate** from
   Saraga-derived artifacts so it stays cleanly reusable.
-- **Model weights**: CC-BY-4.0. The live model is trained only on the Indian Art Music Raga
-  Recognition Dataset features (Carnatic and Hindustani, CC-BY-4.0, doi:10.5281/zenodo.7278506).
-  Saraga (CC-BY-NC-SA) is used for evaluation only (the tonic benchmark); nothing derived from it
-  is in the live model or this repository.
+- **Model weights**: CC-BY-4.0. The licence covers what we publish (the code and the weights), not
+  the recordings the models learned from. Those keep their own terms, are never redistributed here,
+  and no rights in them are granted. Training data today: the raaga model on the Indian Art Music
+  Raga Recognition Dataset's pitch and tonic features (CC-BY-4.0, doi:10.5281/zenodo.7278506); the
+  Sa picker on drone and pitch features computed locally from that dataset's audio (an
+  access-restricted record, doi:10.5281/zenodo.7278511). Saraga (CC-BY-NC-SA) is used for evaluation
+  only (the tonic benchmark); nothing derived from it is in the live model or this repository.
 
 ## Contribution & consent
 

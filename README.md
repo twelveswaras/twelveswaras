@@ -333,8 +333,9 @@ repository" button.
   repository stay MIT on their own.
 - **Model weights:** CC-BY-4.0, downloadable (with SHA-256 checksums) from the
   [v1.0.0 release](https://github.com/twelveswaras/twelveswaras/releases/tag/v1.0.0). The model is
-  trained on the Raga Recognition Dataset features (CC-BY-4.0); credit both those authors and
-  twelveswaras (see [`CITATION.cff`](CITATION.cff)).
+  trained on the Raga Recognition Dataset (see Acknowledgements); credit both those authors and
+  twelveswaras (see [`CITATION.cff`](CITATION.cff)). The licence covers the weights, not the
+  recordings they learned from: those keep their own terms and are not shared here.
 - **Reference data** (`/data/raaga-reference.json`, `/data/raagas.json`): CC-BY-4.0.
 - **Reference swara profiles** (`raaga_profiles.json`, the learner panel): CC-BY-4.0, built from the
   same Raga Recognition Dataset features.
@@ -349,7 +350,9 @@ Built on openly available research corpora, with attribution required by their l
 
 - **Indian Art Music Raga Recognition Dataset** (CompMusic / MTG-UPF; Gulati et al.): the current
   model is trained on its pitch and tonic features, CC-BY-4.0
-  ([Zenodo](https://doi.org/10.5281/zenodo.7278506)); the audio is separate and access-restricted.
+  ([Zenodo](https://doi.org/10.5281/zenodo.7278506)); the audio is separate and access-restricted
+  ([Zenodo](https://doi.org/10.5281/zenodo.7278511)), and the Sa picker learns from drone and pitch
+  features computed locally from it. The audio is never redistributed.
   Its Carnatic (CMD) set backs the 40 Carnatic raagas and its Hindustani (HMD) set the 30
   Hindustani raagas.
 - **Saraga Carnatic** (CompMusic / MTG-UPF): CC-BY-NC-SA. Its annotated tonics are the ground truth
