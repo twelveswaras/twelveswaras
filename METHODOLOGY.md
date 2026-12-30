@@ -151,8 +151,10 @@ phrase-matching work.
 8. **Datasets:** *Indian Art Music Raga Recognition Dataset* (CompMusic / MTG-UPF): the
    Carnatic (CMD) and Hindustani (HMD) pitch and tonic features, CC-BY-4.0
    (doi:10.5281/zenodo.7278506), accessed via `mirdata` (`compmusic_raga`); its audio is a
-   separate, access-restricted record. The live model and the reference swara profiles are built
-   from these features only, so the weights are released under CC-BY-4.0. Saraga Carnatic
+   separate, access-restricted record. The raaga model and the reference swara profiles are built
+   from these features; the Sa picker from drone and pitch features computed locally from the
+   audio, which is never redistributed. The weights are released under CC-BY-4.0; that licence
+   covers the weights, not the recordings they learned from. Saraga Carnatic
    (CompMusic / MTG-UPF, CC-BY-NC-SA) is used only for evaluation (tools/tonic_bench); nothing
    derived from it is in the live model or this repository.
 9. **Libraries:** essentia (AGPL); librosa; xgboost. gradio is used only by the local demo.
