@@ -113,19 +113,10 @@ def _item_path(i: int, cond: str) -> Path:
     return CACHE / f"{i:04d}_{cond}.npz"
 
 
-def _cache_one(job):
-    import librosa
-
+def save_item(path: Path, y, meta: dict) -> None:
+    """What the picker needs from one recording: pitch, drone peaks, and Essentia's Sa on each span."""
     from raaga_id import pitch_extract
 
-    i, t, cond = job
-    path = _item_path(i, cond)
-    if path.exists():
-        return path, 0.0
-    t0 = time.time()
-    y = librosa.load(str(ROOT / t["audio"]), sr=sp.SR, mono=True, duration=max(LENGTHS))[0].astype(np.float32)
-    if cond == "phone":
-        y = phone_like(y, 1000 + zlib.crc32(t["group"].encode()) % 100000)
     melodia, tonic = pitch_extract._extractors()
     sa_est = {}
     for L in LENGTHS:
@@ -136,10 +127,23 @@ def _cache_one(job):
             sa_est[str(L)] = None
     f0 = np.asarray(melodia(y)[0], dtype=np.float32)
     bins, sals = sp.salience_peaks(y)
-    meta = {"group": t["group"], "raaga": t["raaga"], "sa_ann": t["sa_ann"], "cond": cond, "sa_est": sa_est}
     tmp = path.with_name(path.stem + ".part.npz")
-    np.savez(tmp, f0=f0, bins=bins, sals=sals, meta=json.dumps(meta, ensure_ascii=False))
+    np.savez(tmp, f0=f0, bins=bins, sals=sals, meta=json.dumps(meta | {"sa_est": sa_est}, ensure_ascii=False))
     tmp.rename(path)
+
+
+def _cache_one(job):
+    import librosa
+
+    i, t, cond = job
+    path = _item_path(i, cond)
+    if path.exists():
+        return path, 0.0
+    t0 = time.time()
+    y = librosa.load(str(ROOT / t["audio"]), sr=sp.SR, mono=True, duration=max(LENGTHS))[0].astype(np.float32)
+    if cond == "phone":
+        y = phone_like(y, 1000 + zlib.crc32(t["group"].encode()) % 100000)
+    save_item(path, y, {"group": t["group"], "raaga": t["raaga"], "sa_ann": t["sa_ann"], "cond": cond})
     return path, time.time() - t0
 
 
@@ -163,10 +167,10 @@ def cmd_cache(a) -> None:
 
 
 # ---------- fit ----------
-def examples():
+def examples(folders=None):
     """(X [cases * 4, F], y, case groups, case conditions, case lengths, case truth positions)."""
     X, groups, conds, lengths, truth = [], [], [], [], []
-    for path in sorted(CACHE.glob("*.npz")):
+    for path in [p for d in (folders or [CACHE]) for p in sorted(d.glob("*.npz"))]:
         if path.name.endswith(".part.npz"):
             continue
         d = np.load(path)
