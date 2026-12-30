@@ -429,3 +429,25 @@ Report-only sets: the 31 contributions, top-1 6 to 7 and top-3 10 to 12; an iPho
 The drone is read from at most the first 150 s (the longest span it was trained on); on a Mac that costs 0.2 s
 for 60 s of audio and 0.4 s for 150 s, and more on the 0.5 vCPU container. If the step fails, Essentia's Sa stands. An earlier scorer that read the melody alone could not beat
 Essentia (0.756 against 0.811, 2026-12-16): the drone is the cue that carries it.
+
+### Sa picker trained on measured phones and rooms (2026-12-30, not adopted)
+
+One change to the picker above: two more copies of each training track, made to sound like a real phone in a real
+room (`tools/phone_sim`). Each copy goes through a loudspeaker colouring, a measured room response (BUT ReverbDB),
+a measured phone response (POLIPHONE), a real background noise (MUSAN) at 0 to 20 dB, and an Opus or AAC round
+trip. Three rooms, five phones and a fifth of the noises were kept for testing only. The six pass marks were
+written before the trial, and all six were needed.
+
+| pass mark | live picker | new picker | result |
+|---|---|---|---|
+| Sa right, held-out phones and rooms, 60 s (197 Saraga concerts), at least +0.03 | 124 (0.629) | 133 (0.675) | pass |
+| raaga top-1, held-out phones and rooms, 60 s (196 tracks), no worse | 64 | 66 | pass |
+| raaga top-1, the older phone-like copy, 60 s (196 tracks), at most 2 fewer | 114 | 116 | pass |
+| Sa right, clean, 150 s (197 Saraga concerts), at most 0.01 lower | 169 (0.858) | 167 (0.848) | **fail** |
+| raaga top-1, real-world 80 clips, at most 1 fewer | 57 | 56 | pass |
+| raaga top-1, iPhone replay (30 and 10 excerpts), at most 1 fewer on each | 12 and 6 | 12 and 6 | pass |
+
+Not adopted. The miss on clean audio is a fraction of one concert, but clean 60 s went the same way (165 to 161),
+and on 151 real recordings (the clips, the iPhone replay and 31 contributions) it fixed no first answer and broke
+one. The gain shows only on simulated phones. More simulation is unlikely to help the picker; real phone
+recordings with a known raaga are what is missing.
