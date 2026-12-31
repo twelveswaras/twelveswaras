@@ -108,7 +108,9 @@ CREATE TABLE IF NOT EXISTS contributions (
                                                  -- and caps it. On a live DB that predates this column:
                                                  --   ALTER TABLE contributions ADD COLUMN credit TEXT;
   verification_status TEXT DEFAULT 'unverified', -- unverified | community_verified | disputed
-  split           TEXT    DEFAULT 'pending',     -- pending | train | val | test | rejected
+  split           TEXT    DEFAULT 'pending',     -- pending | train | val | test | rejected | held
+                                                 -- (held: its raaga is not in the model yet; see
+                                                 -- pipeline.shelve_commons)
   votes_agree     INTEGER DEFAULT 0,
   votes_disagree  INTEGER DEFAULT 0
 );
